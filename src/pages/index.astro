@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import WorkList from '../components/WorkList.astro';
 import { getPosts, getWorks } from '../lib/content';
-import { SITE } from '../lib/site';
 
 const posts = (await getPosts()).slice(0, 5);
+// The headline is set on four fixed lines so it always sits on the stave the same way.
+const heroLines = ['Més enllà', 'de calaixos,', 'gravacions', 'i partitures.'];
 const works = (await getWorks()).slice(0, 6);
 ---
 
@@ -15,7 +16,7 @@ const works = (await getWorks()).slice(0, 6);
       <div class="hero-text">
         <h1 class="hero-title">
           <span class="hero-stave" aria-hidden="true"></span>
-          {SITE.tagline}
+          {heroLines.map((line) => <span class="line">{line} </span>)}
         </h1>
         <p class="lede">
           Conservem, divulguem i apropem els documents i partitures de la Societat Unió Artística Musical
@@ -87,30 +88,30 @@ const works = (await getWorks()).slice(0, 6);
     font-size: var(--step-hero);
     line-height: 1.04;
     letter-spacing: -0.03em;
-    text-wrap: balance;
+    /* Room for the stave's top line, which sits one line above the headline. */
+    padding-top: 0.25em;
+  }
+  .hero-title .line {
+    display: block;
   }
   /*
-   * Stave lines run behind the headline, edge to edge, one per line of text,
-   * each on that line's baseline, so the headline is written on the stave.
+   * A five-line stave runs behind the headline, edge to edge, like a music
+   * sheet. Its lines are one line-height apart: the bottom four sit on the
+   * baselines of the four headline lines, the fifth runs just above them.
    * --stave-base is where the baseline falls inside a 1.04em line box for
-   * Weissenhof Grotesk (measured: 1.0104em). Keep it in step with line-height.
+   * Weissenhof Grotesk (measured: 1.0104em). Keep both in step with line-height.
    */
   .hero-stave {
     --stave-lh: 1.04em;
     --stave-base: 1.0104em;
     position: absolute;
     z-index: -1;
-    top: 0;
-    bottom: 0;
+    /* Bottom line on the last baseline; five lines span four line-heights. */
+    bottom: calc(var(--stave-lh) - var(--stave-base) - 1px);
+    height: calc(4 * var(--stave-lh) + 1px);
     left: -100vw;
     right: -100vw;
-    background-image: linear-gradient(
-      to bottom,
-      transparent var(--stave-base),
-      var(--color-stave) var(--stave-base),
-      var(--color-stave) calc(var(--stave-base) + 1px),
-      transparent calc(var(--stave-base) + 1px)
-    );
+    background-image: linear-gradient(to bottom, var(--color-stave) 0 1px, transparent 1px);
     background-size: 100% var(--stave-lh);
     background-repeat: repeat-y;
   }
