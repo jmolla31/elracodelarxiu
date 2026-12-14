@@ -18,10 +18,9 @@ params:
   env: production # to enable google analytics, opengraph, twitter-cards and schema.
   title: El Racó De l'Arxiu
   description: "El Racó De l'Arxiu"
-  keywords: [Blog, Portfolio]
-  author: Me
-  # author: ["Me", "You"] # multiple authors
-  images: ["<link or path of image for opengraph, twitter-cards>"]
+  keywords: [Arxiu, Música, Música Festera, Banda, Ontinyent, Història, Unió Artística Musical]
+  author: Unió Artística Musical d'Ontinyent
+  images: ["/images/mainbanner.jpg"]
   DateFormat: "2 January 2006"
   defaultTheme: dark # Force dark mode only
   disableThemeToggle: true
@@ -55,21 +54,6 @@ params:
     icon: /images/favicon.ico
     iconHeight: 35
 
-  # profile-mode
-  profileMode:
-    enabled: false # needs to be explicitly set
-    title: ExampleSite
-    subtitle: "This is subtitle"
-    imageUrl: "<img location>"
-    imageWidth: 120
-    imageHeight: 120
-    imageTitle: my image
-    buttons:
-      - name: Posts
-        url: posts
-      - name: Tags
-        url: tags
-
   # home-info mode
   homeInfoParams:
     Title: "El Racó de l'Arxiu"
@@ -87,14 +71,6 @@ params:
       url: "https://www.instagram.com/uamontinyent"
     - name: youtube
       url: "https://www.youtube.com/@uamontinyent"
-
-  analytics:
-    google:
-      SiteVerificationTag: "XYZabc"
-    bing:
-      SiteVerificationTag: "XYZabc"
-    yandex:
-      SiteVerificationTag: "XYZabc"
 
   cover:
     hidden: true # hide everywhere but not in structured data
