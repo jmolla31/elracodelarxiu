@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/content';
+const posts = await getPosts();
+---
+
+<Base title="Articles" description="Tots els articles d'El Racó de l'Arxiu, del més recent al més antic.">
+  <div class="container">
+    <header class="page-head">
+      <h1>Articles</h1>
+      <p>Història bandística, repertori fester i documents de l'arxiu, del més recent al més antic.</p>
+    </header>
+    <PostList posts={posts} feature />
+  </div>
+</Base>

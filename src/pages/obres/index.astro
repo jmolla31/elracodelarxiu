@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkList from '../../components/WorkList.astro';
+import { getWorks } from '../../lib/content';
+const works = await getWorks();
+---
+
+<Base title="Obres" description="Catàleg de les obres de l'arxiu de la Unió Artística Musical d'Ontinyent que hem estudiat.">
+  <div class="container">
+    <header class="page-head">
+      <h1>Obres</h1>
+      <p>
+        Partitures de l'arxiu que hem estudiat: qui les va compondre, de quin gènere són, què se'n conserva i on es
+        poden escoltar.
+      </p>
+    </header>
+    <WorkList works={works} />
+  </div>
+</Base>

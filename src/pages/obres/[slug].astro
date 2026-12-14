@@ -1,0 +1,176 @@
+---
+import { render } from 'astro:content';
+import '../../styles/prose.css';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import YouTube from '../../components/embeds/YouTube.astro';
+import { getWorks, postsForWork, type Work } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getWorks()).map((work) => ({ params: { slug: work.id }, props: { work } }));
+}
+
+interface Props {
+  work: Work;
+}
+const { work } = Astro.props;
+const { Content } = await render(work);
+const posts = await postsForWork(work.id);
+const d = work.data;
+const fields = [
+  ['Compositor', d.composerYears ? `${d.composer} (${d.composerYears})` : d.composer],
+  ['Gènere', d.genre],
+  ['Data', d.dated],
+  ['Dedicatòria', d.dedication],
+  ["A l'arxiu", d.holding],
+].filter(([, v]) => v) as [string, string][];
+const videos = d.recordings.filter((r) => r.youtube);
+const others = d.recordings.filter((r) => !r.youtube);
+---
+
+<Base title={d.title} description={d.summary} image={d.image}>
+  <article class="container" data-pagefind-body data-pagefind-meta={`title:Obra: ${d.title}`}>
+    <header class="page-head">
+      <p class="crumb" data-pagefind-ignore><a href="/obres/">Obres</a></p>
+      <h1>{d.title}</h1>
+      <p>{d.summary}</p>
+    </header>
+
+    <div class="work-grid">
+      <dl class="card">
+        {
+          fields.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        d.image && (
+          <a class="scan" href={d.image}>
+            <img src={d.image} alt={d.imageAlt ?? ''} loading="lazy" />
+          </a>
+        )
+      }
+    </div>
+
+    <div class="prose body">
+      <Content />
+    </div>
+
+    {
+      d.recordings.length > 0 && (
+        <section class="section" aria-labelledby="escoltar">
+          <h2 id="escoltar">On escoltar-la</h2>
+          {videos.length > 0 && (
+            <div class="videos">
+              {videos.map((r) => (
+                <YouTube id={r.youtube!} caption={r.note ? `${r.title}. ${r.note}` : r.title} />
+              ))}
+            </div>
+          )}
+          {others.length > 0 && (
+            <ul class="discs">
+              {others.map((r) => (
+                <li>
+                  <span class="t">{r.title}</span>
+                  {r.note && <span class="meta">{r.note}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section" aria-labelledby="articles" data-pagefind-ignore>
+          <h2 id="articles">Articles sobre aquesta obra</h2>
+          <PostList posts={posts} headingLevel="h3" />
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .crumb {
+    margin: 0 0 0.75rem !important;
+    font-size: var(--step--1) !important;
+  }
+  .work-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .card {
+    margin: 0;
+    border-top: 1px solid var(--color-accent-dark);
+  }
+  .card div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .card dt {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    padding-top: 0.2rem;
+  }
+  .card dd {
+    margin: 0;
+    color: var(--color-text-strong);
+  }
+  .scan img {
+    border-radius: var(--radius);
+    width: 100%;
+  }
+  .body {
+    margin-top: 2.5rem;
+  }
+  .section {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  .section > h2 {
+    font-size: var(--step-2);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    margin-bottom: 1.5rem;
+  }
+  .videos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: 2rem;
+  }
+  .discs {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .discs li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+  }
+  .discs .t {
+    color: var(--color-text-strong);
+    font-style: italic;
+  }
+  @media (max-width: 760px) {
+    .work-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .card div {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+</style>

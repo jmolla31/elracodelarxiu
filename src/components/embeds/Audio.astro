@@ -1,0 +1,31 @@
+---
+/** A recording from the archive. Put files under /public/audio/ (or a full URL, e.g. R2). */
+interface Props {
+  src: string;
+  caption?: string;
+}
+const { src, caption } = Astro.props;
+---
+
+<figure class="audio">
+  <audio controls preload="none" src={src}>
+    <a href={src}>Descarrega l'àudio</a>
+  </audio>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .audio {
+    margin-inline: 0;
+  }
+  audio {
+    width: 100%;
+    color-scheme: dark;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--step--1);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+</style>

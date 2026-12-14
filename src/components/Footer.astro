@@ -1,0 +1,96 @@
+---
+import { SITE, SOCIAL } from '../lib/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container grid">
+    <div class="about">
+      <img src="/images/logo.png" alt="" width="56" height="56" loading="lazy" />
+      <p>
+        {SITE.title} és un projecte de la{' '}
+        <a href={SITE.organizationUrl} rel="noopener">{SITE.organization}</a>.
+      </p>
+    </div>
+
+    <nav aria-label="Xarxes socials">
+      <h2>Segueix-nos</h2>
+      <ul>
+        {SOCIAL.map((s) => <li><a href={s.href} rel="noopener">{s.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2>Contacte</h2>
+      <ul>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href="/suggereix-canvis/">Suggereix canvis</a></li>
+        <li><a href="/index.xml">Subscriu-te (RSS)</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container legal">
+    <p>© {year} {SITE.organization}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-padding-y);
+    border-top: 1px solid var(--color-rule);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+  .about {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    max-width: 38ch;
+  }
+  .about img {
+    flex: none;
+  }
+  h2 {
+    font-size: var(--step--1);
+    color: var(--color-text-strong);
+    margin-bottom: 0.75rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-accent-light);
+  }
+  .about a {
+    color: var(--color-accent);
+  }
+  .legal {
+    margin-top: 2.5rem;
+  }
+  .legal p {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

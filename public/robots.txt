@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elracodelarxiu.com/sitemap-index.xml

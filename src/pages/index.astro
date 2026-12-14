@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import WorkList from '../components/WorkList.astro';
+import { getPosts, getWorks } from '../lib/content';
+import { SITE } from '../lib/site';
+
+const posts = (await getPosts()).slice(0, 5);
+const works = (await getWorks()).slice(0, 6);
+---
+
+<Base>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          <span class="stave hero-stave" aria-hidden="true"></span>
+          {SITE.tagline}
+        </h1>
+        <p class="lede">
+          Conservem, divulguem i apropem els documents i partitures de la Societat Unió Artística Musical
+          d'Ontinyent. Ací trobaràs les anècdotes, les curiositats i els orígens de la nostra música.
+        </p>
+        <div class="actions">
+          <a class="btn btn--accent" href="/posts/">Llegeix els articles</a>
+          <a class="btn" href="/obres/">Explora les obres</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img
+          src="/images/mainbanner.jpg"
+          alt="Músics de la Unió Artística Musical d'Ontinyent tocant la percussió"
+          width="1440"
+          height="960"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="recents">
+    <div class="section-head">
+      <h2 id="recents">Articles recents</h2>
+      <a href="/posts/">Tots els articles</a>
+    </div>
+    <PostList posts={posts} headingLevel="h3" feature />
+  </section>
+
+  {
+    works.length > 0 && (
+      <section class="container block" aria-labelledby="obres">
+        <div class="section-head">
+          <h2 id="obres">Obres de l'arxiu</h2>
+          <a href="/obres/">Tot el catàleg</a>
+        </div>
+        <WorkList works={works} />
+      </section>
+    )
+  }
+
+  <section class="container block">
+    <div class="contribute">
+      <h2>Tens documents, fotografies o records de la banda?</h2>
+      <p>
+        L'arxiu creix amb el que guarden les famílies i els músics. Si tens material o informació que pot completar
+        un article, escriu-nos.
+      </p>
+      <a class="btn" href="/suggereix-canvis/">Com col·laborar</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    overflow-x: clip;
+    padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .hero-title {
+    position: relative;
+    isolation: isolate;
+    font-size: var(--step-hero);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  /*
+   * Five lines run behind the headline, edge to edge, like a stave. They are
+   * spaced one line-height apart and the lowest sits on the last baseline, so
+   * every line of the headline is written on a line of the stave.
+   */
+  .hero-stave {
+    position: absolute;
+    z-index: -1;
+    bottom: 0.2em;
+    height: calc(4 * 1.04em + 1px);
+    left: -100vw;
+    right: -100vw;
+  }
+  .lede {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: 52ch;
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+  .actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-photo {
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 30% center;
+    border-radius: var(--radius);
+    filter: grayscale(0.35) contrast(1.05);
+  }
+
+  .block {
+    margin-top: var(--section-padding-y);
+  }
+
+  .contribute {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem 3rem;
+    align-items: end;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-accent-dark);
+  }
+  .contribute h2 {
+    font-size: var(--step-3);
+    grid-row: span 2;
+  }
+  .contribute p {
+    color: var(--color-text-muted);
+  }
+  .contribute .btn {
+    justify-self: start;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid,
+    .contribute {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-photo {
+      order: -1;
+    }
+    .hero-photo img {
+      aspect-ratio: 3 / 2;
+    }
+    .contribute h2 {
+      grid-row: auto;
+    }
+  }
+</style>

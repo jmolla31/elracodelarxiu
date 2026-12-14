@@ -1,0 +1,10 @@
+# Old Hugo pagination and feed addresses
+/page/1/                    /                      301
+/posts/page/1/              /posts/                301
+/tags/:tag/page/1/          /tags/:tag/            301
+/categories/:cat/page/1/    /categories/:cat/      301
+/tags/:tag/index.xml        /index.xml             301
+/categories/:cat/index.xml  /index.xml             301
+/tags/index.xml             /index.xml             301
+/categories/index.xml       /index.xml             301
+/sitemap.xml                /sitemap-index.xml     301

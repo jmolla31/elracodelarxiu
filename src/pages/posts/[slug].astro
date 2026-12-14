@@ -1,0 +1,294 @@
+---
+import { render } from 'astro:content';
+import { getEntries } from 'astro:content';
+import '../../styles/prose.css';
+import Base from '../../layouts/Base.astro';
+import { getPosts, readingMinutes, type Post } from '../../lib/content';
+import { formatDate, termSlug } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // Posts are newest first: the newer one is "next", the older one "previous".
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = post.data.toc ? headings.filter((h) => h.depth === 2) : [];
+const works = await getEntries(post.data.works);
+const minutes = readingMinutes(post.body);
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.cover}
+  type="article"
+  published={post.data.date}
+  author={post.data.author}
+>
+  <article class="container" data-pagefind-body>
+    <header class="post-head">
+      <h1>{post.data.title}</h1>
+      <p class="standfirst">{post.data.description}</p>
+      <dl class="facts">
+        <div>
+          <dt>Publicat</dt>
+          <dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
+        </div>
+        {
+          post.data.author && (
+            <div>
+              <dt>Autor</dt>
+              <dd>{post.data.author}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Lectura</dt>
+          <dd>{minutes} min</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class:list={['layout', { 'has-toc': toc.length > 2 }]}>
+      {
+        toc.length > 2 && (
+          <aside class="toc" data-pagefind-ignore>
+            <nav aria-labelledby="toc-title">
+              <h2 id="toc-title">En aquest article</h2>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+
+      <div class="main-col">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          works.length > 0 && (
+            <section class="related" aria-labelledby="related-works" data-pagefind-ignore>
+              <h2 id="related-works">{works.length === 1 ? "L'obra al catàleg" : 'Les obres al catàleg'}</h2>
+              <ul>
+                {works.map((w) => (
+                  <li>
+                    <a href={`/obres/${w.id}/`}>{w.data.title}</a>
+                    <span class="meta">
+                      {w.data.composer}, {w.data.genre.toLowerCase()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <footer class="post-foot" data-pagefind-ignore>
+          {
+            post.data.tags.length > 0 && (
+              <ul class="tags" aria-label="Etiquetes">
+                {post.data.tags.map((t) => (
+                  <li>
+                    <a class="tag" href={`/tags/${termSlug(t)}/`}>
+                      {t}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <p class="fix">
+            Has trobat una errada o tens més informació? <a href="/suggereix-canvis/">Suggereix canvis</a>
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    {
+      (newer || older) && (
+        <nav class="pager" aria-label="Més articles" data-pagefind-ignore>
+          {older ? (
+            <a class="prev" href={`/posts/${older.id}/`}>
+              <span class="meta">Article anterior</span>
+              <span class="t">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <a class="next" href={`/posts/${newer.id}/`}>
+              <span class="meta">Article següent</span>
+              <span class="t">{newer.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .post-head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+    max-width: 58rem;
+  }
+  .standfirst {
+    margin-top: 1.25rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    max-width: 60ch;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin: 2rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--step--1);
+  }
+  .facts dt {
+    color: var(--color-text-muted);
+  }
+  .facts dd {
+    margin: 0.15rem 0 0;
+    color: var(--color-gold-soft);
+  }
+
+  .layout.has-toc {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .toc nav {
+    position: sticky;
+    top: 2rem;
+    font-size: var(--step--1);
+  }
+  .toc h2 {
+    font-size: var(--step--1);
+    color: var(--color-text-strong);
+    margin-bottom: 0.75rem;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--color-rule);
+  }
+  .toc li a {
+    display: block;
+    padding: 0.35rem 0 0.35rem 1rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .toc li a:hover {
+    color: var(--color-accent-light);
+    border-left-color: var(--color-accent);
+  }
+
+  .related {
+    max-width: var(--measure);
+    margin-top: 3.5rem;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--color-accent-dark);
+  }
+  .related h2 {
+    font-size: var(--step-1);
+    margin-bottom: 0.75rem;
+  }
+  .related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .related li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+  .related a {
+    font-size: var(--step-1);
+  }
+
+  .post-foot {
+    max-width: var(--measure);
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .fix {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 4rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .pager a {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.5rem;
+    text-decoration: none;
+  }
+  .pager .next {
+    text-align: right;
+    grid-column: 2;
+  }
+  .pager .t {
+    color: var(--color-text-strong);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .pager a:hover .t {
+    color: var(--color-accent-light);
+  }
+
+  @media (max-width: 1000px) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc nav {
+      position: static;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+  }
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .next {
+      grid-column: 1;
+      text-align: left;
+    }
+  }
+</style>

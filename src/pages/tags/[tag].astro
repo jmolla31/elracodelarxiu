@@ -1,0 +1,10 @@
+---
+import TermPage from '../../components/pages/TermPage.astro';
+import { getTerms } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getTerms('tags')).map((t) => ({ params: { tag: t.slug }, props: t }));
+}
+const { label, posts } = Astro.props;
+---
+
+<TermPage label={label} kind="Etiqueta" indexHref="/tags/" posts={posts} />

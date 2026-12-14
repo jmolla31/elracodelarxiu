@@ -1,0 +1,56 @@
+---
+/**
+ * Link card to an Instagram post. Instagram's own embed script is heavy and
+ * renders as a blank box until it loads, so we link out instead.
+ */
+interface Props {
+  id: string;
+  label?: string;
+}
+const { id, label = 'Mira la publicació a Instagram' } = Astro.props;
+---
+
+<a class="ig" href={`https://www.instagram.com/p/${id}/`} rel="noopener" target="_blank">
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+    <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"></circle>
+  </svg>
+  <span>
+    <span class="label">{label}</span>
+    <span class="handle">@uamontinyent</span>
+  </span>
+  <span class="visually-hidden">(s'obre en una pestanya nova)</span>
+</a>
+
+<style>
+  .ig {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+    max-width: 30rem;
+    transition: border-color 0.15s ease;
+  }
+  .ig:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  .ig svg {
+    flex: none;
+    color: var(--color-accent);
+  }
+  .label {
+    display: block;
+    color: var(--color-text-strong);
+  }
+  .handle {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--color-gold-soft);
+  }
+</style>

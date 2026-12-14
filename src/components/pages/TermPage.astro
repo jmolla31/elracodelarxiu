@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../PostList.astro';
+import type { Post } from '../../lib/content';
+interface Props {
+  label: string;
+  kind: string;
+  indexHref: string;
+  posts: Post[];
+}
+const { label, kind, indexHref, posts } = Astro.props;
+---
+
+<Base title={label} description={`Articles de ${kind.toLowerCase()} «${label}» a El Racó de l'Arxiu.`}>
+  <div class="container">
+    <header class="page-head">
+      <p class="crumb"><a href={indexHref}>{kind}</a></p>
+      <h1>{label}</h1>
+      <p>{posts.length} {posts.length === 1 ? 'article' : 'articles'}</p>
+    </header>
+    <PostList posts={posts} />
+  </div>
+</Base>
+
+<style>
+  .crumb {
+    margin: 0 0 0.75rem !important;
+    font-size: var(--step--1) !important;
+  }
+</style>
