@@ -11,9 +11,9 @@ const works = await getWorks();
       <h1>Obres</h1>
       <p>
         Partitures de l'arxiu que hem estudiat: qui les va compondre, de quin gènere són, què se'n conserva i on es
-        poden escoltar.
+        poden escoltar. {`${works.length}\u00a0${works.length === 1 ? 'obra catalogada' : 'obres catalogades'}`}.
       </p>
     </header>
-    <WorkList works={works} />
+    <WorkList works={works} headingLevel="h2" showHeader />
   </div>
 </Base>

@@ -25,7 +25,7 @@ Each post MUST include properly validated frontmatter:
 title: "Exact Title from Source"           # Required, use quotes, proper capitalization
 date: YYYY-MM-DDTHH:MM:SS+01:00            # Required, always set to 12:00:00+01:00 (noon CET)
 draft: false                                # Required, always false for publishing
-tags: ["tag1", "tag2", "tag3"]             # Required, 3-6 relevant tags (see Tag Guidelines)
+tags: ["Música festera", "Pasdoble"]        # Required, 3-6 relevant tags (see Tag Guidelines)
 categories: ["Història"]                    # Required, use existing categories only
 author: "Author Full Name"                  # Required, from source document
 description: "150-200 char summary"         # Required, engaging, no quotes inside
@@ -47,7 +47,7 @@ Only import the components the post uses. The schema is in `src/content.config.t
 Before saving, verify:
 - [ ] Date is current day at 12:00:00+01:00
 - [ ] Description is 150-200 characters (not too short or long)
-- [ ] Tags are lowercase, hyphenated, and from approved list
+- [ ] Tags are written as readable labels, in sentence case, and reuse existing tags
 - [ ] Categories match existing blog categories exactly
 - [ ] Title has proper Catalan capitalization
 - [ ] Author name is complete and properly formatted
@@ -56,17 +56,18 @@ Before saving, verify:
 ### Tag Guidelines
 
 Use consistent, meaningful tags from these categories:
-- **Historical:** `història`, `arxiu`, `documentació`
-- **Musical genres:** `pasdoble`, `marxa mora`, `música festera`, `simfònica`
-- **People:** `directors`, `compositors`, `músics`, format as "firstname-lastname"
-- **Organizations:** `banda simfònica`, `unió artística musical`, `societat de festers`
-- **Locations:** `ontinyent`, `alcoi`, `valència`
-- **Instruments:** `instruments`, `metalls`, `vents-fusta`
-- **Events:** `concerts`, `festivals`, `moros i cristians`
+- **Historical:** `Història`, `Arxiu`, `Documentació`
+- **Musical genres:** `Pasdoble`, `Marxa mora`, `Música festera`, `Simfònica`
+- **People:** `Directors`, `Compositors`, `Músics`, or a full name such as `Camilo Pérez Laporta`
+- **Organizations:** `Banda simfònica`, `Unió Artística Musical`, `Societat de festers`
+- **Locations:** `Ontinyent`, `Alcoi`, `València`
+- **Instruments:** `Instruments`, `Metalls`, `Vents-fusta`
+- **Events:** `Concerts`, `Festivals`, `Moros i cristians`
 
 Create new tags only if absolutely necessary. Tags should be:
-- Lowercase
-- Hyphenated for multi-word terms (`banda-simfònica`, not `Banda Simfònica`)
+- Readable labels as they appear on the site: sentence case, spaces, accents (`Banda simfònica`, `Camilo Pérez Laporta`)
+- Never slugs: the site builds the URL itself (`Banda simfònica` → `/tags/banda-simfònica/`)
+- Spelled exactly like the existing tag when reusing one (check `src/content/posts/`)
 - In Catalan
 - Relevant to future searches
 

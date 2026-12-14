@@ -26,10 +26,9 @@ export const SOCIAL = [
 ];
 
 const dateFmt = new Intl.DateTimeFormat('ca', { day: 'numeric', month: 'long', year: 'numeric' });
-const shortFmt = new Intl.DateTimeFormat('ca', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const formatDate = (d: Date) => dateFmt.format(d);
-export const formatDateShort = (d: Date) => shortFmt.format(d).replace(/\.$/, '');
+export const formatDateShort = formatDate;
 
 /** Tag/category URL segment, matching the slugs the Hugo site used (lowercase, unicode kept). */
 export const termSlug = (term: string) => term.trim().toLowerCase().replace(/\s+/g, '-');

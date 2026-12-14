@@ -1,6 +1,5 @@
 ---
-import { render } from 'astro:content';
-import { getEntries } from 'astro:content';
+import { render, getEntries } from 'astro:content';
 import '../../styles/prose.css';
 import Base from '../../layouts/Base.astro';
 import { getPosts, readingMinutes, type Post } from '../../lib/content';
@@ -23,6 +22,7 @@ interface Props {
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const toc = post.data.toc ? headings.filter((h) => h.depth === 2) : [];
+const hasToc = toc.length > 2;
 const works = await getEntries(post.data.works);
 const minutes = readingMinutes(post.body);
 ---
@@ -36,43 +36,63 @@ const minutes = readingMinutes(post.body);
   author={post.data.author}
 >
   <article class="container" data-pagefind-body>
-    <header class="post-head">
-      <h1>{post.data.title}</h1>
-      <p class="standfirst">{post.data.description}</p>
-      <dl class="facts">
-        <div>
-          <dt>Publicat</dt>
-          <dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
-        </div>
-        {
-          post.data.author && (
-            <div>
-              <dt>Autor</dt>
-              <dd>{post.data.author}</dd>
-            </div>
-          )
-        }
-        <div>
-          <dt>Lectura</dt>
-          <dd>{minutes} min</dd>
-        </div>
-      </dl>
-    </header>
+    <div class:list={['layout', { 'has-toc': hasToc }]}>
+      <header class="post-head">
+        <h1>{post.data.title}</h1>
+        <p class="standfirst">{post.data.description}</p>
+        <dl class="facts" data-pagefind-ignore>
+          <div>
+            <dt>Publicat</dt>
+            <dd><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time></dd>
+          </div>
+          {
+            post.data.author && (
+              <div>
+                <dt>Autor</dt>
+                <dd>{post.data.author}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Lectura</dt>
+            <dd>{minutes} min</dd>
+          </div>
+          {
+            works.length > 0 && (
+              <div>
+                <dt>{works.length === 1 ? 'Obra' : 'Obres'}</dt>
+                <dd>
+                  {works.map((w, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={`/obres/${w.id}/`}>{w.data.title}</a>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </header>
 
-    <div class:list={['layout', { 'has-toc': toc.length > 2 }]}>
       {
-        toc.length > 2 && (
+        hasToc && (
           <aside class="toc" data-pagefind-ignore>
-            <nav aria-labelledby="toc-title">
-              <h2 id="toc-title">En aquest article</h2>
-              <ol>
-                {toc.map((h) => (
-                  <li>
-                    <a href={`#${h.slug}`}>{h.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            <details id="toc" open>
+              <summary>
+                <span>En aquest article</span>
+                <span class="count">{toc.length} seccions</span>
+              </summary>
+              <nav aria-label="En aquest article">
+                <ol>
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </details>
           </aside>
         )
       }
@@ -141,20 +161,74 @@ const minutes = readingMinutes(post.body);
         </nav>
       )
     }
+
+    {hasToc && <a class="to-toc" href="#toc" data-pagefind-ignore>Índex</a>}
   </article>
 </Base>
+
+<script>
+  const details = document.querySelector<HTMLDetailsElement>('#toc');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]')];
+  const toTop = document.querySelector<HTMLAnchorElement>('.to-toc');
+  const mobile = window.matchMedia('(max-width: 1000px)');
+
+  // On small screens the contents start collapsed, so the article comes first.
+  if (details && mobile.matches) details.open = false;
+
+  // Jumping back to the contents opens them.
+  toTop?.addEventListener('click', () => {
+    if (details) details.open = true;
+  });
+
+  // Mark the section being read.
+  const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const sections = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+  let current: HTMLAnchorElement | undefined;
+  const mark = () => {
+    const line = window.innerHeight * 0.25;
+    let active: HTMLElement | undefined;
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) active = s;
+    const link = active ? byId.get(active.id) : undefined;
+    if (link === current) return;
+    current?.removeAttribute('aria-current');
+    link?.setAttribute('aria-current', 'true');
+    current = link;
+  };
+
+  // Show the "Índex" shortcut once the contents have scrolled out of view.
+  const showShortcut = () => {
+    if (!toTop || !details) return;
+    toTop.classList.toggle('visible', mobile.matches && details.getBoundingClientRect().bottom < 0);
+  };
+
+  let ticking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        mark();
+        showShortcut();
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+  mark();
+</script>
 
 <style>
   .post-head {
     padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
-    max-width: 58rem;
+    max-width: 48rem;
   }
   .standfirst {
     margin-top: 1.25rem;
     font-size: var(--step-1);
     line-height: 1.5;
     color: var(--color-text-muted);
-    max-width: 60ch;
+    max-width: var(--measure-wide);
   }
   .facts {
     display: flex;
@@ -164,6 +238,7 @@ const minutes = readingMinutes(post.body);
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-rule);
     font-size: var(--step--1);
+    max-width: var(--measure);
   }
   .facts dt {
     color: var(--color-text-muted);
@@ -173,20 +248,43 @@ const minutes = readingMinutes(post.body);
     color: var(--color-gold-soft);
   }
 
+  /* With contents: the title and the text share the right-hand column. */
   .layout.has-toc {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    column-gap: clamp(2rem, 5vw, 5rem);
   }
-  .toc nav {
+  .has-toc .post-head {
+    grid-column: 2;
+  }
+  .has-toc .toc {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .has-toc .main-col {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .toc details {
     position: sticky;
     top: 2rem;
     font-size: var(--step--1);
   }
-  .toc h2 {
-    font-size: var(--step--1);
+  .toc summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
     color: var(--color-text-strong);
     margin-bottom: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc .count {
+    color: var(--color-text-muted);
   }
   .toc ol {
     list-style: none;
@@ -205,6 +303,10 @@ const minutes = readingMinutes(post.body);
   }
   .toc li a:hover {
     color: var(--color-accent-light);
+    border-left-color: var(--color-accent);
+  }
+  .toc li a[aria-current] {
+    color: var(--color-text-strong);
     border-left-color: var(--color-accent);
   }
 
@@ -272,14 +374,82 @@ const minutes = readingMinutes(post.body);
     color: var(--color-accent-light);
   }
 
+  .to-toc {
+    display: none;
+  }
+
+  @media (min-width: 1001px) {
+    /* The contents are always open beside the text on wide screens. */
+    .toc summary {
+      pointer-events: none;
+    }
+  }
+
   @media (max-width: 1000px) {
     .layout.has-toc {
       grid-template-columns: minmax(0, 1fr);
     }
-    .toc nav {
+    .has-toc .post-head,
+    .has-toc .toc,
+    .has-toc .main-col {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .toc {
+      margin-bottom: 2rem;
+    }
+    .toc details {
       position: static;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--color-rule);
+      border-block: 1px solid var(--color-rule);
+      padding-block: 0.9rem;
+    }
+    .toc summary {
+      margin-bottom: 0;
+    }
+    .toc details[open] summary {
+      margin-bottom: 0.75rem;
+    }
+    .toc summary::after {
+      content: '';
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-top: 0.35rem;
+      border-right: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+    .toc details[open] summary::after {
+      transform: rotate(-135deg);
+      margin-top: 0.6rem;
+    }
+    .toc .count {
+      margin-left: auto;
+    }
+
+    .to-toc {
+      display: block;
+      position: fixed;
+      right: var(--gutter);
+      bottom: 1.25rem;
+      z-index: 5;
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--color-accent);
+      border-radius: 999px;
+      background: var(--color-surface);
+      color: var(--color-accent);
+      font-size: var(--step--1);
+      text-decoration: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .to-toc:global(.visible) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .to-toc:focus-visible {
+      opacity: 1;
     }
   }
   @media (max-width: 600px) {

@@ -14,7 +14,7 @@ const works = (await getWorks()).slice(0, 6);
     <div class="container hero-grid">
       <div class="hero-text">
         <h1 class="hero-title">
-          <span class="stave hero-stave" aria-hidden="true"></span>
+          <span class="hero-stave" aria-hidden="true"></span>
           {SITE.tagline}
         </h1>
         <p class="lede">
@@ -65,7 +65,7 @@ const works = (await getWorks()).slice(0, 6);
         L'arxiu creix amb el que guarden les famílies i els músics. Si tens material o informació que pot completar
         un article, escriu-nos.
       </p>
-      <a class="btn" href="/suggereix-canvis/">Com col·laborar</a>
+      <a class="btn" href="mailto:arxiu@suamontinyent.com">Escriu a l'arxiu</a>
     </div>
   </section>
 </Base>
@@ -90,21 +90,33 @@ const works = (await getWorks()).slice(0, 6);
     text-wrap: balance;
   }
   /*
-   * Five lines run behind the headline, edge to edge, like a stave. They are
-   * spaced one line-height apart and the lowest sits on the last baseline, so
-   * every line of the headline is written on a line of the stave.
+   * Stave lines run behind the headline, edge to edge, one per line of text,
+   * each on that line's baseline, so the headline is written on the stave.
+   * --stave-base is where the baseline falls inside a 1.04em line box for
+   * Weissenhof Grotesk (measured: 1.0104em). Keep it in step with line-height.
    */
   .hero-stave {
+    --stave-lh: 1.04em;
+    --stave-base: 1.0104em;
     position: absolute;
     z-index: -1;
-    bottom: 0.2em;
-    height: calc(4 * 1.04em + 1px);
+    top: 0;
+    bottom: 0;
     left: -100vw;
     right: -100vw;
+    background-image: linear-gradient(
+      to bottom,
+      transparent var(--stave-base),
+      var(--color-stave) var(--stave-base),
+      var(--color-stave) calc(var(--stave-base) + 1px),
+      transparent calc(var(--stave-base) + 1px)
+    );
+    background-size: 100% var(--stave-lh);
+    background-repeat: repeat-y;
   }
   .lede {
     margin-top: clamp(1.5rem, 3vw, 2.25rem);
-    max-width: 52ch;
+    max-width: 32rem;
     font-size: var(--step-1);
     line-height: 1.55;
     color: var(--color-text);

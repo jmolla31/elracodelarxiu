@@ -1,16 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/content';
+const recent = (await getPosts()).slice(0, 3);
 ---
 
 <Base title="Pàgina no trobada" noindex>
   <div class="container">
     <header class="page-head">
       <h1>Aquesta pàgina no és a l'arxiu</h1>
-      <p>Potser l'adreça ha canviat o conté una errada. Prova de buscar-la o torna a l'inici.</p>
+      <p>Potser l'adreça ha canviat o conté una errada. Busca el que volies o torna a <a href="/">l'inici</a>.</p>
     </header>
-    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-      <a class="btn btn--accent" href="/cerca/">Cerca al web</a>
-      <a class="btn" href="/">Torna a l'inici</a>
-    </div>
+    <SearchBox />
+    <section class="recent" aria-labelledby="recents">
+      <h2 id="recents">Articles recents</h2>
+      <PostList posts={recent} headingLevel="h3" />
+    </section>
   </div>
 </Base>
+
+<style>
+  .recent {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  .recent h2 {
+    font-size: var(--step-2);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+</style>

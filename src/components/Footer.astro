@@ -13,6 +13,16 @@ const year = new Date().getFullYear();
       </p>
     </div>
 
+    <nav aria-label="Explora">
+      <h2>Explora</h2>
+      <ul>
+        <li><a href="/posts/">Articles</a></li>
+        <li><a href="/obres/">Obres</a></li>
+        <li><a href="/tags/">Etiquetes</a></li>
+        <li><a href="/cerca/">Cerca</a></li>
+      </ul>
+    </nav>
+
     <nav aria-label="Xarxes socials">
       <h2>Segueix-nos</h2>
       <ul>
@@ -44,7 +54,7 @@ const year = new Date().getFullYear();
   }
   .grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 2.5rem;
   }
   .about {
@@ -85,7 +95,15 @@ const year = new Date().getFullYear();
     padding-block: 1.25rem;
     border-top: 1px solid var(--color-rule);
   }
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 560px) {
     .grid {
       grid-template-columns: 1fr 1fr;
     }

@@ -25,6 +25,7 @@ const ogImage = new URL(image, Astro.site);
 <html lang={SITE.lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1d1d1b" />
@@ -59,5 +60,16 @@ const ogImage = new URL(image, Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target as HTMLElement;
+        if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+        const input = document.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+        e.preventDefault();
+        if (input) input.focus();
+        else window.location.href = '/cerca/';
+      });
+    </script>
   </body>
 </html>

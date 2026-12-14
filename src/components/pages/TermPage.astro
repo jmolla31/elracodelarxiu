@@ -14,17 +14,14 @@ const { label, kind, indexHref, posts } = Astro.props;
 <Base title={label} description={`Articles de ${kind.toLowerCase()} «${label}» a El Racó de l'Arxiu.`}>
   <div class="container">
     <header class="page-head">
-      <p class="crumb"><a href={indexHref}>{kind}</a></p>
       <h1>{label}</h1>
-      <p>{posts.length} {posts.length === 1 ? 'article' : 'articles'}</p>
+      <p>
+        {posts.length}
+        {posts.length === 1 ? 'article' : 'articles'} amb {kind === 'Etiqueta' ? "l'etiqueta" : 'la categoria'} «{label}».{' '}
+        <a href={indexHref}>{kind === 'Etiqueta' ? 'Totes les etiquetes' : 'Totes les categories'}</a>
+      </p>
     </header>
     <PostList posts={posts} />
   </div>
 </Base>
 
-<style>
-  .crumb {
-    margin: 0 0 0.75rem !important;
-    font-size: var(--step--1) !important;
-  }
-</style>

@@ -1,48 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
 ---
 
 <Base title="Cerca" description="Cerca als articles, les obres i les pàgines d'El Racó de l'Arxiu.">
-  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
   <div class="container">
     <header class="page-head">
       <h1>Cerca</h1>
-      <p>Busca per títol, compositor, lloc o qualsevol paraula dels articles i les obres.</p>
     </header>
-    <div id="search"></div>
-    <noscript><p>La cerca necessita JavaScript. També pots consultar <a href="/tags/">les etiquetes</a>.</p></noscript>
+    <SearchBox autofocus />
   </div>
 </Base>
-
-<script is:inline src="/pagefind/pagefind-ui.js"></script>
-<script is:inline>
-  window.addEventListener('DOMContentLoaded', () => {
-    // eslint-disable-next-line no-undef
-    new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true });
-  });
-</script>
-
-<style is:global>
-  #search {
-    --pagefind-ui-scale: 1;
-    --pagefind-ui-primary: #c6b300;
-    --pagefind-ui-text: #dfdfdf;
-    --pagefind-ui-background: #1d1d1b;
-    --pagefind-ui-border: #555553;
-    --pagefind-ui-tag: #393939;
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 4px;
-    --pagefind-ui-font: 'Weissenhof Grotesk', system-ui, sans-serif;
-    max-width: 52rem;
-  }
-  #search .pagefind-ui__result-link {
-    color: var(--color-text-strong);
-  }
-  #search .pagefind-ui__result-title {
-    font-weight: 400;
-  }
-  #search mark {
-    background: rgb(198 179 0 / 0.25);
-    color: inherit;
-  }
-</style>

@@ -47,6 +47,10 @@
 .prose ol {
   padding-left: 1.25em;
 }
+.prose li,
+.prose figcaption {
+  text-wrap: pretty;
+}
 .prose li + li {
   margin-top: 0.4em;
 }
@@ -113,6 +117,8 @@
   padding-left: 0;
   font-size: var(--step--1);
   color: var(--color-text-muted);
+  /* Smaller text: a narrower column keeps lines near 75 characters. */
+  max-width: 30rem;
 }
 .prose h2#bibliografia ~ ul li {
   padding-left: 1.5em;

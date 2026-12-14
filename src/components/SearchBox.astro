@@ -1,0 +1,75 @@
+---
+/** Pagefind search, styled to the brand (regular weight only, gold focus). */
+interface Props {
+  autofocus?: boolean;
+}
+const { autofocus = false } = Astro.props;
+---
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<div class="search-box">
+  <div id="search" data-autofocus={autofocus ? 'true' : undefined}></div>
+  <p class="hint">
+    Busca per títol, compositor, lloc o paraula. També pots explorar <a href="/obres/">les obres</a> o <a href="/tags/">les etiquetes</a>.
+  </p>
+  <noscript>
+    <p>La cerca necessita JavaScript. Pots explorar <a href="/posts/">els articles</a> o <a href="/tags/">les etiquetes</a>.</p>
+  </noscript>
+</div>
+
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('search');
+    // eslint-disable-next-line no-undef
+    new PagefindUI({
+      element: '#search',
+      showSubResults: true,
+      showImages: false,
+      autofocus: el && el.dataset.autofocus === 'true',
+      translations: {
+        placeholder: 'Cerca a l\u2019arxiu',
+        zero_results: 'No hem trobat res per «[SEARCH_TERM]». Prova amb el nom d\u2019un compositor, d\u2019una obra o d\u2019un lloc.',
+      },
+    });
+  });
+</script>
+
+<style is:global>
+  .search-box {
+    max-width: 52rem;
+  }
+  #search {
+    --pagefind-ui-scale: 1;
+    --pagefind-ui-primary: #c6b300;
+    --pagefind-ui-text: #dfdfdf;
+    --pagefind-ui-background: #1d1d1b;
+    --pagefind-ui-border: #6e6e69;
+    --pagefind-ui-tag: #393939;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 4px;
+    --pagefind-ui-font: 'Weissenhof Grotesk', system-ui, sans-serif;
+  }
+  /* Brand rule: only h1 is bold. Pagefind bolds its input and messages. */
+  #search * {
+    font-weight: 400;
+  }
+  #search mark {
+    background: rgb(198 179 0 / 0.25);
+    color: inherit;
+  }
+  #search .pagefind-ui__result-link {
+    color: var(--color-text-strong);
+  }
+  /* One focus indication on the input: the border turns gold, no extra ring. */
+  #search .pagefind-ui__search-input:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .search-box .hint {
+    margin-top: 0.9rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+</style>

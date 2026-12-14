@@ -3,17 +3,30 @@
 import type { Work } from '../lib/content';
 interface Props {
   works: Work[];
+  headingLevel?: 'h2' | 'h3';
+  /** Column labels above the rows (catalogue page). */
+  showHeader?: boolean;
 }
-const { works } = Astro.props;
+const { works, headingLevel = 'h3', showHeader = false } = Astro.props;
+const H = headingLevel;
 ---
 
+{
+  showHeader && (
+    <div class="work head" aria-hidden="true">
+      <span>Obra</span>
+      <span>Compositor</span>
+      <span>Gènere</span>
+    </div>
+  )
+}
 <ul class="works">
   {
     works.map((w) => (
       <li class="work">
-        <h3>
+        <H class="title">
           <a href={`/obres/${w.id}/`}>{w.data.title}</a>
-        </h3>
+        </H>
         <p class="composer">
           {w.data.composer}
           {w.data.composerYears && <span class="years"> ({w.data.composerYears})</span>}
@@ -39,19 +52,19 @@ const { works } = Astro.props;
     border-bottom: 1px solid var(--color-rule);
     position: relative;
   }
-  h3 {
+  .title {
     font-size: var(--step-1);
   }
-  h3 a {
+  .title a {
     color: var(--color-text-strong);
     text-decoration: none;
   }
-  h3 a::after {
+  .title a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  .work:hover h3 a {
+  .work:hover .title a {
     color: var(--color-accent-light);
   }
   .composer {
@@ -59,10 +72,19 @@ const { works } = Astro.props;
   }
   .years {
     color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .head {
+    padding-block: 0 0.6rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
   }
   @media (max-width: 760px) {
     .work {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .head {
+      display: none;
     }
   }
 </style>

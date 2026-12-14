@@ -17,13 +17,16 @@ const { work } = Astro.props;
 const { Content } = await render(work);
 const posts = await postsForWork(work.id);
 const d = work.data;
-const fields = [
-  ['Compositor', d.composerYears ? `${d.composer} (${d.composerYears})` : d.composer],
-  ['Gènere', d.genre],
-  ['Data', d.dated],
-  ['Dedicatòria', d.dedication],
-  ["A l'arxiu", d.holding],
-].filter(([, v]) => v) as [string, string][];
+
+// Catalogue record. "Què en conserva l'arxiu" always shows, so gaps in the record are visible.
+const fields: { label: string; value?: string; years?: string; empty?: boolean }[] = [
+  { label: 'Compositor', value: d.composer, years: d.composerYears },
+  { label: 'Gènere', value: d.genre },
+  { label: 'Data', value: d.dated },
+  { label: 'Dedicada a', value: d.dedication },
+  { label: "Què en conserva l'arxiu", value: d.holding ?? 'Encara sense informació', empty: !d.holding },
+];
+const rows = fields.filter((f) => f.value);
 const videos = d.recordings.filter((r) => r.youtube);
 const others = d.recordings.filter((r) => !r.youtube);
 ---
@@ -31,18 +34,20 @@ const others = d.recordings.filter((r) => !r.youtube);
 <Base title={d.title} description={d.summary} image={d.image}>
   <article class="container" data-pagefind-body data-pagefind-meta={`title:Obra: ${d.title}`}>
     <header class="page-head">
-      <p class="crumb" data-pagefind-ignore><a href="/obres/">Obres</a></p>
       <h1>{d.title}</h1>
       <p>{d.summary}</p>
     </header>
 
-    <div class="work-grid">
-      <dl class="card">
+    <div class:list={['work-grid', { 'has-image': d.image }]}>
+      <dl class="card" data-pagefind-ignore>
         {
-          fields.map(([k, v]) => (
+          rows.map((f) => (
             <div>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dt>{f.label}</dt>
+              <dd class:list={{ empty: f.empty }}>
+                {f.value}
+                {f.years && <span class="years"> ({f.years})</span>}
+              </dd>
             </div>
           ))
         }
@@ -93,19 +98,22 @@ const others = d.recordings.filter((r) => !r.youtube);
         </section>
       )
     }
+
+    <p class="back" data-pagefind-ignore><a href="/obres/">Tot el catàleg d'obres</a></p>
   </article>
 </Base>
 
 <style>
-  .crumb {
-    margin: 0 0 0.75rem !important;
-    font-size: var(--step--1) !important;
-  }
   .work-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--measure-wide);
+  }
+  .work-grid.has-image {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: start;
+    max-width: none;
   }
   .card {
     margin: 0;
@@ -113,7 +121,7 @@ const others = d.recordings.filter((r) => !r.youtube);
   }
   .card div {
     display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-columns: 11rem minmax(0, 1fr);
     gap: 1rem;
     padding-block: 0.9rem;
     border-bottom: 1px solid var(--color-rule);
@@ -126,6 +134,14 @@ const others = d.recordings.filter((r) => !r.youtube);
   .card dd {
     margin: 0;
     color: var(--color-text-strong);
+  }
+  .card dd.empty {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+  .years {
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
   .scan img {
     border-radius: var(--radius);
@@ -165,12 +181,18 @@ const others = d.recordings.filter((r) => !r.youtube);
     color: var(--color-text-strong);
     font-style: italic;
   }
+  .back {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--step--1);
+  }
   @media (max-width: 760px) {
-    .work-grid {
+    .work-grid.has-image {
       grid-template-columns: minmax(0, 1fr);
     }
     .card div {
-      grid-template-columns: 7rem minmax(0, 1fr);
+      grid-template-columns: 7.5rem minmax(0, 1fr);
     }
   }
 </style>
